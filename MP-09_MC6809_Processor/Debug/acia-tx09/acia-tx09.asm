@@ -1,0 +1,38 @@
+;
+; 6809 ACIA TRANSMIT
+;
+        ORG  $FFD0
+;
+; INITIALIZE THE ACIA
+; 
+START   LDA #$03
+        STA $E000      ;MASTER RESET THE ACIA
+        NOP
+        NOP
+; INITIALIZE THE ACIA FOR:
+; RX INTERRUPT DISABLED
+; RTS LOW TRANSMIT INTERRUPT DISABLED
+; 8 BITS, ONE STOP BIT, /16 BAUD CLOCK
+;
+        LDA #$15
+        STA $E000       ;WRITE THE CONTROL REGISTER
+;
+LOOP    LDA $E000       ;READ THE CONTROL REGISTER
+        ANDA #$02        ;TDRE EMPTY?
+        BEQ  LOOP
+        LDA #$55        ; ASCII 'U'
+        STA $E001       ;SEND THE CHAR
+        BRA  LOOP
+*----------------------
+* 6x09 HARDWARE VECTORS
+*----------------------
+       ORG    $FFF0
+       FDB    START     ;ERROR TRAP / RESERVED
+       FDB    START     ;SOFTWARE INTERRUPT 3
+       FDB    START     ;SOFTWARE INTERRUPT 2
+       FDB    START     ;FAST INTERRUPT REQUEST
+       FDB    START     ;INTERRUPT REQUEST
+       FDB    START     ;SOFTWARE INTERRUPT 1
+       FDB    START     ;NON MASKABLE INTERRUPT
+       FDB    START     ;RESET
+       END
